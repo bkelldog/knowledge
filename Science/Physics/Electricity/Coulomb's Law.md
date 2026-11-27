@@ -22,7 +22,7 @@ F_{e} = k\>\frac{q_{1} \> q_{2}}{\>r^2}
 $$
 Note that since $\epsilon$ is a constant term, we draw $\epsilon$ into $k$, where $k=\frac{1}{4\pi\epsilon}$.
 
-The above equation represents the magnitude only, and it is the kind taught to young students. If we want to fully describe the electric force between charges, we must also account for direction by making this a [[Manuscript/Knowledge/Math/Algebra/Linear Algebra/Vectors|vector]] quantity. We do this by adding a vector which sits at charge one and points directly away from $q_1$ towards $q_2$, which we will call $\vec{r}_{12}$. So finally,
+The above equation represents the magnitude only, the kind of relation taught to young students. To fully describe the electric force between charges, we must also account for direction by making this a [[Manuscript/Knowledge/Math/Algebra/Linear Algebra/Vectors|vector]] quantity. We do this by adding a vector which sits at charge one and points directly away from $q_1$ towards $q_2$, which we will call $\vec{r}_{12}$. So finally,
 $$
 \vec{F}_{e} = k\>(q_{1} \> q_{2})\> (\frac{\hat{r}_{12}}{|\vec{r}_{12}|^2})=\frac{1}{4\pi\epsilon}\frac{q_1 \> q_2}{|\vec{r}_{12}|^2}\>\hat{r}_{12}
 $$
@@ -30,12 +30,12 @@ where $|\vec{r}_{12}|$ is the distance between the two charges $q_{1}$ and $q_{2
 
 One can see that if the charges are the same polarity, both positive or both negative, then the force on each charge will point away from the other. Likewise, if the charges are opposite in polarity, one positive and one negative, then the force vectors will point inwards towards each other charge. Thus we have represented the repulsion and attraction of like and unlike charges.
 
-## The Superposition Principle
+# Superposition
 Coulomb's Law is defined between two charges. In real situations, we more often consider interactions between several charges, where each charge exerts a force on every other charge at the same time. When considering these situations, we treat the force exerted on a charge by many other charges as the sum of the individual Coulomb forces exerted by each charge. For $n$ charges acting on a single charge $q_0$,
 $$
 \vec{F}_e=\sum_{i=1}^n\frac{1}{4\pi\epsilon}\frac{q_0\>q_i}{|\vec{r}_{i0}|^2}\hat{r}_{i0}
 $$
-### An Example
+## An Example
 Suppose we have a uniformly charged rod that is $L$ meters long, and that it has a charge of $\lambda$ per meter, that is, every meter of rod has a charge of $\lambda$, and every half-meter carries a charge of $\frac{\lambda}{2}$, etc. Suppose we want to find the Coulomb force experienced by a test charge $q$ at some point $P$ somewhere in the vicinity of the rod.
 
 The Coulomb force is defined only between point charges; for that reason we must use superposition and consider an infinitesimal point charge on the rod. If we consider an infinitesimal length of the rod, $\Delta x$, then it will contain an infinitesimal amount of charge, $\Delta q= \lambda \cdot \Delta x$. If we also define the direction between $\Delta x$ and $P$ as a vector $\vec{r}$, then we can write Coulomb's equation as,
@@ -50,7 +50,7 @@ The principle of superposition tells us,
 $$
 \vec{F}=\sum\Delta \vec{F}_i=\sum\frac{q\>\lambda}{4\pi\epsilon}\frac{\Delta x_i}{|\vec{r}_i|^2}\hat{r}_i
 $$
-And we can turn this into an integral by taking the limit of this sum as $\Delta x_i$ becomes infinitesimally small,
+And we can turn this into an [[The Integral|integral]] by taking the limit of this sum as $\Delta x_i$ becomes infinitesimally small,
 $$
 \vec{F}=\int_0^L\frac{q\>\lambda}{4\pi\epsilon}\frac{dx}{|\vec{r}|^2}\hat{r}
 $$
@@ -59,7 +59,7 @@ $$
 \vec{F}=\frac{q\>\lambda}{4\pi\epsilon}\int_0^L\frac{dx}{|\vec{r}|^2}\hat{r}
 $$
 
-> [!example]- Solving the integral
+> [!example]- Solving the Integral
 > It should be said that $\hat{r}$ will differ for each $\Delta x$ depending on where $P$ is located relative to the rod. If this point $P$ lies at $(x_P, y_P)$, and if the rod stretches from $(0, 0)$ to $(L, 0)$, then,
 > $$
 > \vec{r}=\langle x_P-x, y_P\rangle
@@ -137,5 +137,5 @@ $$
 
 Finally, our force vector for the Coulomb force exerted by the rod onto the test charge at point $P$ is,
 $$
-\vec{F}=\langle F_x, F_y \rangle=\langle \frac{q\>\lambda}{4\pi\epsilon}(\frac{1}{\sqrt{(x_P-L)^2+y_P^2}}-\frac{1}{\sqrt{x_P^2+y_P^2}}), \frac{q\>\lambda}{4\pi\epsilon\>y_P}(\frac{x_P}{\sqrt{x_P^2+y_P^2}}-\frac{x_P-L}{\sqrt{(x_P-L)^2+y_P^2}}) \rangle
+\vec{F}=\langle F_x, F_y \rangle=\frac{q\>\lambda}{4\pi\epsilon} \langle \frac{1}{\sqrt{(x_P-L)^2+y_P^2}}-\frac{1}{\sqrt{x_P^2+y_P^2}}, \frac{1}{y_P}(\frac{x_P}{\sqrt{x_P^2+y_P^2}}-\frac{x_P-L}{\sqrt{(x_P-L)^2+y_P^2}}) \rangle
 $$
