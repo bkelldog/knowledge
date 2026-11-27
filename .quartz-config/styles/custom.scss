@@ -242,6 +242,26 @@ tr {
 
 .callout {
   border-radius: 0;
+
+  & > .callout-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // Equations wider than the callout scroll sideways instead of overflowing.
+  .katex-display {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+
+// Example callouts take the site's accent colors,
+// meaning they follow the light/dark theme automatically.
+.callout[data-callout="example"] {
+  --color: var(--secondary);
+  --border: color-mix(in srgb, var(--secondary) 27%, transparent);
+  --bg: color-mix(in srgb, var(--secondary) 6%, transparent);
 }
 
 .popover > .popover-inner {
