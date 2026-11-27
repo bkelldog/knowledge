@@ -18,7 +18,7 @@ import SiteTitle from "./quartz/components/custom/SiteTitle"
 import CollapsibleHeadings from "./quartz/components/custom/CollapsibleHeadings"
 import { remarkQuickPlot } from "./quick-plot/remark.ts"
 
-const homeLink = HomeLink({ href: "https://willkelly.dev/", text: "Home" })
+const homeLink = HomeLink({ href: "https://willkelly.dev/", text: "Home", menuText: "willkelly.dev" })
 const siteTitle = SiteTitle()
 const collapsibleHeadings = CollapsibleHeadings()
 

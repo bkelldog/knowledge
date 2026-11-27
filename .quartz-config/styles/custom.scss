@@ -382,19 +382,58 @@ ul.toc-content.overflow > li > a {
     transition: margin 0.15s ease;
   }
 
+  // On mobile the link moves into the menu panel (.menu-home-link below).
   @media #{$mobile} {
-    flex-basis: 100%;
-    margin-bottom: 0.5rem;
-    order: -2;
+    display: none;
+  }
+}
+
+// HomeLink's copy at the top of the mobile menu panel
+.menu-home-link {
+  display: none;
+}
+
+@media #{$mobile} {
+  .explorer .explorer-content {
+    display: flex;
+    flex-direction: column;
+
+    // The folder list sizes itself to the whole panel; let it give up the
+    // home link's share so its bottom isn't cut off.
+    > .explorer-ul {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+  }
+
+  .menu-home-link {
+    display: block;
+    flex: 0 0 auto;
+    padding: 1rem 0 0.75rem;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 0.9rem;
+    font-variant: all-small-caps;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration: none;
+    }
   }
 }
 
 @media #{$mobile} {
-  // Home link on its own line, then menu button, title and search evenly
-  // spaced in one row, with search taking the remaining width.
+  // Menu button, title and search evenly spaced in one row, with search
+  // taking the remaining width. On narrow screens search wraps onto a line of
+  // its own.
   .page > #quartz-body .sidebar.left {
     flex-wrap: wrap;
     column-gap: 1rem;
+    row-gap: 0.75rem;
+  }
+
+  .page-header .article-title {
+    margin-top: 1.25rem;
   }
 
   .page > #quartz-body .sidebar.left > .search {
@@ -409,9 +448,18 @@ ul.toc-content.overflow > li > a {
 
   // The menu panel is positioned against the (sticky) sidebar that holds the
   // header. Start it at the header's bottom edge and fill the rest of the
-  // screen, so the home link, title and search stay visible above it. It also
+  // screen, so the title and search stay visible above it. It also
   // sits inside the page's 1rem side padding; shift it back to the screen edge
   // so it doesn't overhang the right side, and carry the padding inside instead.
+  //
+  // The panel is position: fixed, which normally positions against the screen,
+  // making top: 100% push it off the bottom. A transform on the sidebar makes
+  // the sidebar its containing block instead, so the percentages below mean
+  // "the header's height".
+  .page > #quartz-body .sidebar.left:has(.explorer) {
+    transform: translateZ(0);
+  }
+
   .page > #quartz-body .sidebar.left .explorer .explorer-content {
     top: 100%;
     left: -1rem;
