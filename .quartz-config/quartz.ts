@@ -2,7 +2,8 @@
 //
 // Adds the custom components in .quartz-config/components/ to every page
 // (a home link and the site title at the top of the left sidebar, and the
-// homepage-style footer), forces the titles of selected pages, and draws
+// homepage-style footer, and the script that folds headings), forces the
+// titles of selected pages, and draws
 // ```plot blocks with Quick Plot (quick-plot/, copied from the Obsidian plugin).
 //
 // Quartz builds the page layout from quartz.config.yaml inside loadQuartzConfig()
@@ -14,10 +15,12 @@ import { FullPageLayout } from "./quartz/cfg"
 import HomeLink from "./quartz/components/custom/HomeLink"
 import SiteFooter from "./quartz/components/custom/SiteFooter"
 import SiteTitle from "./quartz/components/custom/SiteTitle"
+import CollapsibleHeadings from "./quartz/components/custom/CollapsibleHeadings"
 import { remarkQuickPlot } from "./quick-plot/remark.ts"
 
 const homeLink = HomeLink({ href: "https://willkelly.dev/", text: "Home" })
 const siteTitle = SiteTitle()
+const collapsibleHeadings = CollapsibleHeadings()
 
 const siteFooter = SiteFooter({
   quote: [
@@ -43,7 +46,7 @@ const forcedTitles: Record<string, string> = {
 // slots alone and let them fall back to the defaults.
 function addCustomComponents(layout: Partial<FullPageLayout>) {
   if (layout.left) layout.left = [homeLink, siteTitle, ...layout.left]
-  if (layout.footer) layout.footer = [siteFooter]
+  if (layout.footer) layout.footer = [siteFooter, collapsibleHeadings]
 }
 
 const config = await loadQuartzConfig()

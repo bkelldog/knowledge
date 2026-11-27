@@ -492,3 +492,30 @@ ul.toc-content.overflow > li > a {
   font-size: 0.85em;
   text-align: center;
 }
+// Fold arrows before headings (see components/CollapsibleHeadings.tsx)
+.heading-collapse-indicator {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: 0.35em;
+  color: var(--gray);
+  cursor: pointer;
+  transform: translateY(-0.08em);
+
+  svg {
+    width: 0.7em;
+    height: 0.7em;
+    transition: transform 0.15s;
+  }
+
+  &:hover {
+    color: var(--dark);
+  }
+}
+
+.is-collapsed .heading-collapse-indicator svg {
+  transform: rotate(-90deg);
+}
+
+.heading-collapsed {
+  display: none !important;
+}
