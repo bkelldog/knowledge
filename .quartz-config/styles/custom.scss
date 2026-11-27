@@ -466,3 +466,9 @@ ul.toc-content.overflow > li > a {
     margin: 0.4em 0 0;
   }
 }
+
+// A line left out of an otherwise drawn plot.
+.quick-plot-line-error {
+  font-size: 0.85em;
+  text-align: center;
+}

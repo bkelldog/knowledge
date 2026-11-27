@@ -1,7 +1,7 @@
 ---
 title: Knowledge Base
 ---
-Welcome to my knowledge base. I will be continuously developing this to document the most important knowledge that contributes to my skills. This will capture formal knowledge (calculus, engineering, etc.), as well as life skills and aesthetic preferences (design, art, etc.). All pages are works in progress.
+Welcome to my knowledge base. I will be continuously developing this to document the most important knowledge that contributes to my skills. This will capture formal knowledge (calculus, engineering, etc.), as well as life skills and aesthetic preferences (design, art, etc.). All pages are works in progress and may be incomplete.
 
 This page is an [Obsidian](https://obsidian.md/) notebook turned into HTML, so things are linked in a graph network. Get started with,
 - Math $\to$ [[Vector Fields]]

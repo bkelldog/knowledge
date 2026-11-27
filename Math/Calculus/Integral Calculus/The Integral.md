@@ -2,7 +2,7 @@
 
 For a function $f(x)$ which is defined on the interval $[a,b]$, then the integral of that function is
 $$
-\\lim_{ n \to \infty } \sum_{i=0}^{\infty} f(x_{i}) \, \Delta x = \int_{a}^{b} f(x) \, dx
+\lim\limits_{ n \to \infty } \sum_{i=0}^{\infty} f(x_{i}) \, \Delta x = \int_{a}^{b} f(x) \, dx
 $$
 
 ## Derivation
@@ -22,7 +22,7 @@ $$
 One should note that the derivative of $\vec{r}(t)$ is equal to its tangent line, that $\vec{r}(t)$ must also be *regular*, i.e. the tangent vector is never zero, and that $C$ must be piecewise [[Smoothness|smooth]].
 
 [Wikipedia](https://en.wikipedia.org/wiki/Line_integral#Derivation_2) provides a useful visualization of this:
-![][https://upload.wikimedia.org/wikipedia/commons/4/42/Line_integral_of_scalar_field.gif]
+![](https://upload.wikimedia.org/wikipedia/commons/4/42/Line_integral_of_scalar_field.gif)
 ## Vector Valued Functions
 Suppose there is a curve $C$ that exists in $n$-dimensional space $\mathbb{R}^n$, in the presence of a [[Vector Fields|vector field]] $\vec{F}$. Suppose that $C$ is expressed by a [[Parameterization|parameterized function]] $\vec{r}(t)$ which completely describes $C$, so that, if $t$ is defined on the interval $[a, b]$, $\vec{r}(a)$ and $\vec{r}(b)$ represent the endpoints of $C$ (in notation, $\vec{r}(t):[a, b] \to C$ ). If the vector field $\vec{F}$ exists everywhere in some subset of the $n$-dimensional space, which we'll call $U$, and if the curve $C$ is confined within $U$ (in math notation, $\vec{F}:U\subseteq \mathbb{R}^n \to \mathbb{R}^n$), which is to say that $C$ is everywhere affected by $\vec{F}$, then we can define the line integral of $\vec{F}$ along $C$ to be the dot product of $\vec{F}$ at some point $t_{0}$ with the tangent line of $\vec{r}(t_{0})$. In notation,
 $$
@@ -31,8 +31,7 @@ $$
 One should note that the derivative of $\vec{r}(t)$ is equal to its tangent line, that $\vec{r}(t)$ must also be *regular*, i.e. the tangent vector is never zero, and that $C$ must be piecewise [[Smoothness|smooth]].
 
 [Wikipedia](https://en.wikipedia.org/wiki/Line_integral#Derivation_2) provides a useful visualization of this:
-![][https://upload.wikimedia.org/wikipedia/commons/b/b0/Line_integral_of_vector_field.gif]
-
+![](https://upload.wikimedia.org/wikipedia/commons/b/b0/Line_integral_of_vector_field.gif)
 
 # The Surface Integral
 The surface integral is an extension of the double integral to integrate over a surface in three-dimensional space. The surface, typically called $S$, must be in the presence of a [[Scalar Fields|scalar field]] or a [[Vector Fields|vector field]]; if a scalar field, then the surface integral calculates the field's weighted values within $S$, if a vector field, then the integral calculates the amount of [[Flux|flux]] passing through $S$, where flux is a sum of the vector field over the area of S.

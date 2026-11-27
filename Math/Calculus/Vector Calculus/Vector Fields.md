@@ -15,7 +15,9 @@ x
 \end{pmatrix} = -y \hat{x} + x \hat{y}
 $$
 and would be visualized as,
-![](https://tutorial.math.lamar.edu/Classes/CalcIII/VectorFields_Files/image001.png)
+```plot
+F(x, y) = -y+x
+```
 ![](https://tutorial.math.lamar.edu/Classes/CalcIII/VectorFields_Files/image002.png)
 One can see here that at each point $(x, y)$, there is a vector equal to $\begin{pmatrix} -y \\ x \end{pmatrix}$. At $(1, 2)$, we see a vector equal to $\begin{pmatrix} -2 \\ 1 \end{pmatrix}$.
 

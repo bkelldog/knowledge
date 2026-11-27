@@ -4,7 +4,7 @@ Named for [[Oliver Heaviside]].
 # Definition
 
 $$
-\ H(x) = H_{u} (x) := \begin{cases}
+\ H(x) = H_{u} (x) = u(x) := \begin{cases}
 0, \quad x<0 \\
 1, \quad x\geq 0
 \end{cases}
@@ -12,7 +12,7 @@ $$
 ```plot
 u(x) [white]
 ```
-The function is often written as $H_u(x)$ to denote both the names 'Heaviside Step Function' and 'Unit Step Function' at once.  $H(0) = 1$ if one is concerned with right-continuity. Alternately, and to be useful for Fourier analysis, it can instead be defined as
+The function is often written as $H_u(x)$ to denote both the names 'Heaviside Step Function' and 'Unit Step Function' at once, or it is commonly written as simply $u(x)$.  $H(0) = 1$ if one is concerned with right-continuity. Alternately, and to be useful for Fourier analysis, it can instead be defined as
 
 $$
 \ H(x) := \begin{cases}

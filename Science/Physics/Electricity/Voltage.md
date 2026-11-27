@@ -1,0 +1,1 @@
+Voltage is a measure of [[Electric Potential|electric potential]] between two points in an [[Electric Field|electric field]]. 

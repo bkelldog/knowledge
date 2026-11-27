@@ -9,6 +9,8 @@
 	- [Colonel Panic](https://colonelpanic.tech)
 	- [A Circle of Hope Hacker's Conferenec 2018](https://xii.hope.net/)
 	- [FPGA Horizons - Lab Notes](https://fpgahorizons.com/lab-notes/)
+- RF
+	- [Phase Locked Loop (PLL) Tutorial and Primer by Ian Poole](https://www.electronics-notes.com/articles/radio/pll-phase-locked-loop/tutorial-primer-basics.php)
 - Software
 	- https://meyerweb.com
 	- [Federico Magnani's Blog - Rust, Computational Mathematics, Finance and other stuff.](https://fedemagnani.github.io/)
@@ -17,6 +19,7 @@
 	- [Why Your Website Should Be Under 14kb in Size](https://endtimes.dev/why-your-website-should-be-under-14kb-in-size/)
 	- [Giving Claude a Brush: What Tools Actually Are](https://www.toolcallers.com/posts/what-is-a-tool) by [@kraxkrokat](https://x.com/Kraxkrokat)
 	- [Getting to Grips with DSP in FPGA, Part Two](https://www.adiuvoengineering.com/post/microzed-chronicles-getting-to-grips-with-dsp-in-fpga-part-two)
+	- [Anna's Archive on Backing Up Spotify](https://annas-archive.li/blog/backing-up-spotify.html)
 - Mathematics
 	- [Convergent Thinking](https://convergentthinking.sh/)
 	- [Window Function - Figure of Merits](https://www.gaussianwaves.com/2020/09/window-function-figure-of-merits/)
@@ -30,8 +33,11 @@
 	- [Farnam Street](https://fs.blog/)
 	- [Never Bet Against Humans by Nacho Marchionna](https://nachomarchionna.substack.com/p/14-never-bet-against-humans)
 	- [Uncensored Dale Carnegie](https://socialskillswisdom.com)
+	- [How to Be More Agentic by Cate Hall](https://usefulfictions.substack.com/p/how-to-be-more-agentic)
 - Language
 	- https://nikhilsd.com/
 - Marketing
 	- [Resource: Landing Pages](https://www.julian.com/guide/startup/landing-pages) by Julian Shapiro
 	- [1,000 True Fans](https://kk.org/thetechnium/1000-true-fans/) by Kevin Kelly
+- Legal
+	- [Monster Cable Correspondence by Kurt Denke](https://www.bluejeanscable.com/legal/mcp/index.htm)

@@ -1,0 +1,1 @@
+A band pass filter is a type of RF signal filter which allows through signals of a certain frequency band, while rejecting frequencies either higher or lower than that band. It can be created by combining a [[Low Pass|low pass filter]] with a [[High Pass|high pass filter]], and is equivalent to a low pass combined with a high pass.

@@ -2,7 +2,6 @@
 Named for [[Paul Dirac]].
 # Definition
 The Dirac Function as used in engineering is not rigorously mathematically defined. It is supposed to have the following two constraints simultaneously,
-
 $$
 \delta(x) = \begin{cases}
 \infty, \quad x = 0 \\
@@ -24,7 +23,16 @@ $$
 \int_{-\infty}^{\infty} \delta_{\epsilon}(x)\>dx = 1
 $$
 
-So the delta function could be any function which always has an area of one, and which approaches infinity as some quantity associated with it, $\epsilon$, approaches zero. It could be the Gaussian normal function, $\delta_{\epsilon}(x)=\frac{1}{\epsilon\sqrt{\pi}}e^\frac{-x^2}{\epsilon^2}$, a box function, $\delta_{\epsilon}(x)=\begin{cases} \frac{1}{2\epsilon}, \quad |x| < \epsilon \\0, \quad otherwise \end{cases}$ , or a triangular function, $\delta_{\epsilon}(x)=\begin{cases} \frac{1}{\epsilon}\left( 1-\frac{|x|}{\epsilon} \right), \quad |x| < \epsilon \\0, \quad otherwise \end{cases}$. In undergrad I was taught the delta function visually, shown how some functions can be made taller and thinner at the same time, and that at the limit, the function can be infinitely tall and infinitesimally thin, thereby representing an 'impulse' signal.
+So the delta function could be any function which always has an area of one, and which approaches infinity as some quantity associated with it, $\epsilon$, approaches zero. It could be the Gaussian normal function,
+$$
+\delta_{\epsilon}(x)=\frac{1}{\epsilon\sqrt{\pi}}e^\frac{-x^2}{\epsilon^2}
+$$
+a box function, 
+$$\delta_{\epsilon}(x)=\begin{cases} \frac{1}{2\epsilon}, \quad |x| < \epsilon \\0, \quad otherwise \end{cases}$$
+or a triangular function, 
+$$
+\delta_{\epsilon}(x)=\begin{cases} \frac{1}{\epsilon}\left( 1-\frac{|x|}{\epsilon} \right), \quad |x| < \epsilon \\0, \quad otherwise \end{cases}
+$$ In undergrad I was taught the delta function visually, shown how some functions can be made taller and thinner at the same time, and that at the limit, the function can be infinitely tall and infinitesimally thin, thereby representing an 'impulse' signal.
 
 ![](https://galileo-unbound.blog/wp-content/uploads/2022/12/sincfcn.jpg?w=2048)
 

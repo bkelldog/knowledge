@@ -2,11 +2,10 @@ The Laplace Transform is an [[The Integral|integral]] which transforms a functio
 # Definition
 There are two forms of the Laplace transform, namely **unilateral** (one-sided) and **bilateral** (two-sided). This refers to whether or not we consider the entire region from $-\infty$ to $\infty$, as in the bilateral case, or if we stay within the interval of $0$ to $\infty$, as in the unilateral case.
 
-Why we would make such a distinction? For the purposes of signal processing, where the Laplace transform is paramount, signals abide by the laws of causality, meaning that if some signal is caused by an event that occurs at $t=0$, then there can be no signal before $t=0$, since that would imply the signal began *before* the event which caused it. Therefore, we can usually disregard all points of time before the signal begins at $t=0$.
-
+Why we would make such a distinction? For the purposes of signal processing, where the Laplace transform is paramount, signals abide by the laws of causality, meaning that if some signal is caused by an event that occurs at $t=0$, then there can be no signal before $t=0$, since that would imply the signal began *before* the event which caused it. Therefore, we can usually disregard all points of time before the signal begins at $t=0$. The unilateral case is then,
 
 $$
-\mathscr{L} \{\>f(t)\>\} = \hat{f}(s) = \int_{0}^{\infty}e^{-st}\>f(t)\>dt
+\mathscr{L} \{\>f(t)\>\} = \hat{f}(s) = F(s) = \int_{0}^{\infty}e^{-st}\>f(t)\>dt
 $$
 
 # Derivation
@@ -16,7 +15,7 @@ f(t)=e^{at}\>u(t), \quad a>0
 $$
 where $u(t)$ is the [[Heaviside Step Function|Heaviside step function]] indicating that the function is zero for all times where $t<0$. The integral of this function will clearly diverge,
 $$
-\hat{f}(\omega)=\int_0^\infty e^{at}\>e^{-j \omega t}\>dt=\int_0^\infty e^{(a-j\omega)t}\>dt
+\hat{f}(\omega)=\int^\infty_{-\infty}e^{at}\>e^{-j\omega t}\>u(t)\>dt=\int_0^\infty e^{at}\>e^{-j \omega t}\>dt=\int_0^\infty e^{(a-j\omega)t}\>dt
 $$
 since $e^{(a-j\omega)t}\to\infty \>\> \text{as} \>\> t\to\infty$. (Note that for $a\leq0$, the integral does actually converge). This term causes the integral to diverge because it goes to infinity.
 

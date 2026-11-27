@@ -1,6 +1,6 @@
 # Curve Parameterization - 1D
 ## Definition
-A parameterized curve or path is a vector valued function of one variable, $\vec{r}(t) = (x_{1}(t),\>x_{2}(t),\>x_{3}(t),\>\dots,\>x_{n}(t))$, on $\mathbb{R}^n$ for which each $x_{i}(t)$ is a continuous function on a closed interval $[a, b]$, where $t$ is a parameter on $[a, b]$ which represents the distance of the point at $\vec{r}(t)$ along the length of the curve.
+A parameterized curve or path is a vector valued function of one variable, $\vec{r}(t) = (x_{1}(t),\>x_{2}(t),\>x_{3}(t),\>\dots,\>x_{n}(t))$, within some $n$-dimensional space, $\mathbb{R}^n$, for which each $x_{i}(t)$ is a continuous function on a closed interval $[a, b]$, where $t$ is a parameter on $[a, b]$ which represents the distance of the point at $\vec{r}(t)$ along the length of the curve.
 
 For the purpose of [[The Integral#The Line Integral|line integrals]], it is also required that $\vec{r}(t)$ be piecewise [[Smoothness|smooth]] on $[a, b]$, so that we can be certain that the tangent exists at all points and an integral can be evaluated at all points on the interval.
 ### Speed

@@ -1,4 +1,4 @@
-The Taylor Series is a [[Power Series]] which is used to represent any function as an infinite sum of polynomials, which is useful for representing difficult functions in a form that is easier to work with.
+The Taylor Series is a [[Power Series|power series]] which is used to represent any function as an infinite sum of polynomials, which is useful for representing difficult functions in a form that is easier to work with.
 # Definition
 
 $$
@@ -14,12 +14,25 @@ To represent an arbitrary function, we require a "building block" which can take
 
 Take this illustration: on the interval $[-1, 1]$, we plot the polynomials $x$, $x^2$, $x^3$, $x^4$, and $x^5$, each multiplied by the coefficient defined in the Taylor Series, in this case being $1$, $\frac{1}{2}$, $\frac{1}{6}$, $\frac{1}{24}$, and $\frac{1}{120}$ respectively.
 
-![[TaylorSeries1.png]]
+```plot
+x
+(x^2)/2
+(x^3)/6
+(x^4)/24
+x: -1 to 1
+y: -1 to 1
+```
 
-We see clearly here that $y=x$ is dominant on this interval: it has a greater magnitude than the other functions at all points, $x > x^2 > x^3 > x^4 > x^5$ on $[-1, 1]$. If we wanted to represent an arbitrary function within this interval, we must first manage the coefficient governing $y=x$ before considering any other powers of $x$ or their coefficients. Higher orders of $x$, such as $x^2$ or $x^5$, are less important here. However, let me now shift the interval from $[-1, 1]$ to $[-1, 5]$, so we can see if this behavior holds for values beyond $x=1$.
+We see clearly here that $y=x$ is dominant on this interval: it has a greater magnitude than the other functions at all points, $x > x^2 > x^3 > x^4 > x^5$ on $[-1, 1]$. If we wanted to represent an arbitrary function within this interval, we must first manage the coefficient governing $y=x$ before considering any other powers of $x$ or their coefficients because $x$ is the 'strongest' or most significant. Higher orders of $x$, such as $x^2$ or $x^5$, are less important on this interval. However, let me now shift the interval from $[-1, 1]$ to $[-1, 5]$, so we can see if this behavior holds for values beyond $x=1$.
 
-![[TaylorSeries2.png]]
-
+```plot
+x
+(x^2)/2
+(x^3)/6
+(x^4)/24
+x: -1 to 5
+y: -1 to 5
+```
 Now we see an interesting property emerge! $y=x$ remains dominant while $x<2$, but once $x$ becomes greater than 2 it is actually $y=x^2$ that becomes the dominant function, and it remains dominant until $x=3$, after which it is overtaken by $y=x^3$. Then $y=x^3$ is dominant before being overtaken by $y=x^4$, and so on. Thus it is revealed that the dominance of $y=x$ is restricted to a finite window, $[-2, 2]$; and likewise there is an interval on which $y=x^2$ is dominant above all other functions, including those of higher order than itself, that being $[2, 3]$ as well as $[-3, -2]$ . An infinite comparison of powers of $x$ would reveal that each power has a specific window in which it takes precedence before being overpowered by the next in line. It is also revealed that these windows are dependent on distance from the "centerpoint" being considered ($x=0$ in this example).
 
 Therefore to fulfill the task of representing any arbitrary function, an infinite series of polynomials is apparently a highly qualified candidate (polynomials are perhaps uniquely suited for this challenge), but only if they are modified by an infinite series of coefficients which "press down" on the higher-order functions before they can "take off" and overtake the lower order functions. Without these coefficients, a normal comparison of $y=x$ through $y=x^5$ would show that for $x>1$ it is $x^5$ that is dominant at all points, thus ruining this elegant emergent quality. It is also appropriate that the higher-order powers of $x^n$ are "clamped down" in proportion to the power to which $x$ is raised, beautifully encapsulated in the Taylor coefficient's divisor being $n!$.
@@ -34,7 +47,7 @@ f(x)=\sum_{n=0}^{\infty} c_{n}(x-a)^n \tag{2}
 $$
 where $a$ represents the centerpoint being considered along the x-axis, and $c_{n}$ is the series of coefficients.
 
-An astute mathematician will also note that this property of polynomials to approximate a function only holds if the desired function is continuous. A discontinuity can never be bridged by smooth polynomials.
+An astute mathematician will also note that this property of polynomials to approximate a function only holds if the desired function is continuous. A discontinuity can never be perfectly bridged by smooth polynomials.
 ## Coefficients
 We have seen why polynomials are suitable as "building blocks" for the Taylor Series, and that they only qualify if each term is modified by a coefficient that is finely tuned to the specific function we want to approximate. Therefore out next challenge is discovering how to acquire the right series of coefficients.
 
