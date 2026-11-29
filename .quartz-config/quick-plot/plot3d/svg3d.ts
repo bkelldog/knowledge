@@ -7,7 +7,7 @@ import { esc, FONT, r } from "../svg2d/util.ts"
 import { axes, type Labels, walls } from "./box.ts"
 import { type Box, type Camera, makeCamera } from "./camera.ts"
 import { type Entry, legend, ROW } from "./legend.ts"
-import { paint, type Primitive } from "./scene.ts"
+import { DARK_CSS, paint, type Primitive } from "./scene.ts"
 
 export const DEFAULT_VIEW: View = { elevation: 28, azimuth: -55 }
 
@@ -34,6 +34,7 @@ export function renderSpaceSvg(frame: Frame3d, camera: Camera, primitives: Primi
   const label = frame.title ? richText(frame.title, FONT).plain : frame.entries.map((e) => richText(e.label, FONT).plain).join("; ")
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" role="img" aria-label="${esc(label)}" class="quick-plot-svg" font-size="${FONT}">`,
+    primitives.some((p) => p.kind !== "marker" && p.dark) || frame.entries.some((e) => e.dark) ? `<style>${DARK_CSS}</style>` : "",
     frame.title ? `<text x="${WIDTH / 2}" y="${r(FONT * 1.4)}" text-anchor="middle" font-size="${FONT * 1.15}" fill="currentColor">${richText(frame.title, FONT * 1.15).svg}</text>` : "",
     walls(camera, frame.grid),
     paint(primitives, camera),

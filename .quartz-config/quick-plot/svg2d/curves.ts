@@ -1,8 +1,9 @@
-// Curves: their lines, impulse arrows and stems, then the dots that go on
+// Curves: their lines, impulse arrows, stems and vector field arrows, then the dots that go on
 // top: stem heads, and dots at jumps and at the ends of a condition. Each
 // curve's colour comes from its class, qp-s0, qp-s1, …; the color attribute
 // is the fallback without the stylesheet.
 
+import { fieldArrows } from "./arrows.ts"
 import { impulseArrows } from "./impulses.ts"
 import type { Canvas } from "./layout.ts"
 import type { Curve } from "./types.ts"
@@ -14,6 +15,7 @@ export function curveLayer({ frame, sx, sy, clampY, clipId }: Canvas, curves: Cu
     const d = curve.pieces.map((piece) => piece.map(([x, y], j) => `${j ? "L" : "M"}${r(sx(x))} ${r(sy(clampY(y)))}`).join("")).join("")
     if (d) parts.push(`<path class="qp-s${i}" color="${curve.color.light}" d="${d}" stroke="currentColor"${lineStyle(curve)}/>`)
     if (curve.impulses.length) parts.push(impulseArrows(curve, i, sx, sy))
+    if (curve.arrows?.length) parts.push(fieldArrows(curve, i, sx, sy))
     if (curve.stems?.length) {
       // Stems rise from 0, or from the bottom of a log axis.
       const base = sy(frame.y.log ? frame.y.min : Math.min(frame.y.max, Math.max(frame.y.min, 0)))

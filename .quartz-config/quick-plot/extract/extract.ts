@@ -16,6 +16,8 @@
 //   g(x) = f'(x)             derivatives of functions
 //   tangent f(x) at 1        a tangent line; riemann f(x), 0 to 2, 8 a Riemann sum
 //   fill x^2, 0 to 2         shading under a curve, or between two
+//   field (-y, x)            a vector field, drawn as arrows; also \vec{F}(x, y) = …
+//                            (see fields.ts for the forms it takes)
 //   point (1, 2) "max"       a dot, with an optional label
 //   vline x = pi             a vertical or horizontal line (also hline)
 //   sin x [blue, dashed]     an expression with a style (see style.ts)
@@ -32,16 +34,20 @@ import { type Node, variablesOf } from "../math/ast.ts"
 import { IMAGINARY_UNITS } from "../math/builtins.ts"
 import { withImaginary } from "../math/imaginary.ts"
 import { resolveCondition } from "../parse/condition.ts"
+import { variableSource } from "../parse/tokenizer.ts"
 import { ANNOTATION, type Pending, readAnnotation, resolveMark } from "./annotations.ts"
 import { readVariable, show } from "./expressions.ts"
+import { isField, readField } from "./fields.ts"
 import { findDefinitions, inline } from "./functions.ts"
 import {
   OPTION_KEYS,
   type OptionKey,
   OPTIONS_3D,
+  parseArrows,
   parseBoolean,
   parseColors,
   parseContour,
+  parseDensity,
   parseLevels,
   parseResolution,
   parseScale,
@@ -50,7 +56,7 @@ import {
 } from "./options.ts"
 import { resolvePath, resolvePath3d } from "./paths.ts"
 import { LOG_WORD, parseRange } from "./ranges.ts"
-import { ExtractError, newSpec, type PlotSpec, type Series, withLine } from "./spec.ts"
+import { ExtractError, type Field, newSpec, type PlotSpec, type Series, withLine } from "./spec.ts"
 import { OMEGA, SIGMA, splaneSeries, toSPlane } from "./splane.ts"
 import { readStatement } from "./statements.ts"
 import { tangentLine } from "./tangent.ts"
@@ -71,13 +77,14 @@ export function extract(source: string): PlotSpec {
  */
 export function extractAll(source: string): { spec: PlotSpec; problems: ExtractError[] } {
   const spec = newSpec(findDefinitions(source))
-  const reading: Reading = { pending: { fills: [], marks: [], tangents: [] }, ranges: [], variables: null, options3d: [], problems: [] }
+  const reading: Reading = { pending: { fills: [], marks: [], tangents: [] }, ranges: [], variables: null, options3d: [], fieldOptions: [], problems: [] }
 
   readLines(source, spec, reading)
   if (isEmpty(spec, reading)) throw reading.problems[0] ?? new ExtractError("Nothing to plot. Write an expression, like x^2.", 1)
   finishExpressions(spec, reading)
   chooseInputs(spec, reading)
   keepTo2D(spec, reading)
+  resolveFields(spec, reading)
   addTangents(spec, reading)
   resolvePaths(spec, reading)
   resolveConditions(spec, reading)
@@ -95,6 +102,8 @@ interface Reading {
   /** Named with var:, or null to choose them. */
   variables: string[] | null
   options3d: { key: string; line: number }[]
+  /** density: and arrows:, which only apply to vector fields. */
+  fieldOptions: { key: string; line: number }[]
   problems: ExtractError[]
 }
 
@@ -111,7 +120,7 @@ function attempt(reading: Reading, step: () => void): boolean {
 }
 
 function isEmpty(spec: PlotSpec, { pending }: Reading): boolean {
-  const things = [spec.series, spec.paths, spec.paths3d, spec.implicits, spec.fills, spec.marks, pending.fills, pending.marks, pending.tangents]
+  const things = [spec.series, spec.paths, spec.paths3d, spec.implicits, spec.fields, spec.fills, spec.marks, pending.fills, pending.marks, pending.tangents]
   return things.every((list) => list.length === 0)
 }
 
@@ -130,13 +139,18 @@ function readLines(source: string, spec: PlotSpec, reading: Reading) {
     }
     for (const part of splitStatements(text)) {
       const annotation = ANNOTATION.exec(part)
-      attempt(reading, () => (annotation ? readAnnotation(annotation[1].toLowerCase(), annotation[2], line, spec, reading.pending) : readStatement(part, line, spec)))
+      attempt(reading, () => {
+        if (isField(part)) readField(part, line, spec)
+        else if (annotation) readAnnotation(annotation[1].toLowerCase(), annotation[2], line, spec, reading.pending)
+        else readStatement(part, line, spec)
+      })
     }
   })
 }
 
 function readOption(key: OptionKey, value: string, line: number, spec: PlotSpec, reading: Reading) {
   if (OPTIONS_3D.includes(key)) reading.options3d.push({ key, line })
+  if (key === "density" || key === "arrows") reading.fieldOptions.push({ key, line })
   if (key === "x" || key === "y" || key === "z") reading.ranges.push({ key, text: value, line })
   else if (key === "title") spec.title = value
   else if (key === "xlabel") spec.xLabel = value
@@ -153,6 +167,8 @@ function readOption(key: OptionKey, value: string, line: number, spec: PlotSpec,
   else if (key === "contour" || key === "contours") spec.contour = parseContour(value, line)
   else if (key === "levels") spec.levels = parseLevels(value, line)
   else if (key === "splane") spec.splane = parseBoolean(value, line)
+  else if (key === "density") spec.density = parseDensity(value, line)
+  else if (key === "arrows") spec.arrows = parseArrows(value, line)
   else reading.variables = value.split(/\s*,\s*|\s+/).filter(Boolean).map((v) => readVariable(v, `"${v}" in var: isn't a variable name.`, line))
 }
 
@@ -181,6 +197,7 @@ function finishExpressions(spec: PlotSpec, reading: Reading) {
   )
   spec.paths3d = spec.paths3d.filter((path) => attempt(reading, () => (path.coords = path.coords.map((c) => finish(c, path.line)))))
   spec.implicits = spec.implicits.filter((implicit) => attempt(reading, () => (implicit.node = finish(implicit.node, implicit.line))))
+  spec.fields = spec.fields.filter((field) => attempt(reading, () => (field.components = field.components.map((c) => finish(c, field.line)))))
   reading.pending.tangents = reading.pending.tangents.filter((t) => attempt(reading, () => (t.expression = finish(t.expression, t.line))))
 }
 
@@ -194,14 +211,17 @@ function chooseInputs(spec: PlotSpec, reading: Reading) {
     spec.variable = SIGMA
     spec.variable2 = OMEGA
   } else {
-    const chosen = reading.variables ?? chooseVariables(spec, reading.pending.tangents.map((t) => t.expression))
+    const chosen = reading.variables ?? fieldInputs(spec, reading) ?? chooseVariables(spec, reading.pending.tangents.map((t) => t.expression))
     if (chosen.length > 2) throw new ExtractError(`At most two variables can be plotted; "var:" names ${chosen.join(", ")}.`, 1)
     spec.variable = chosen[0]
     spec.variable2 = chosen[1] ?? null
     // Beside a 3D parametric object, a surface like z = 0 is over x and y.
     if (!spec.variable2 && spec.paths3d.length && spec.series.length && spec.variable === "x") spec.variable2 = "y"
+    // Beside a vector field in space, the second variable is the field's.
+    const spatial = spec.fields.find((f) => f.components.length === 3)
+    if (!spec.variable2 && spatial) spec.variable2 = fieldVariables(spatial)[1]
   }
-  spec.dimensions = spec.variable2 || spec.paths3d.length ? 3 : 2
+  spec.dimensions = spec.variable2 || spec.paths3d.length || spec.fields.some((f) => f.components.length === 3) ? 3 : 2
 
   if (spec.dimensions === 3) {
     spec.series = spec.series.filter((s) => attempt(reading, () => checkSurface(s, spec)))
@@ -234,6 +254,57 @@ function keepTo2D(spec: PlotSpec, reading: Reading) {
   reading.pending.tangents = reading.pending.tangents.filter((t) => only2d(t.line, "Tangent lines"))
   spec.paths = spec.paths.filter((p) => only2d(p.line, "Parametric and polar curves in two coordinates"))
   spec.implicits = spec.implicits.filter((i) => only2d(i.line, "Equations like x^2 + y^2 = 1"))
+}
+
+// ── Vector fields ───────────────────────────────────────────────────────────
+
+/** A field's variables: those its name gives, else x, y and, in space, z. */
+const fieldVariables = (field: Field) => (field.variables.length ? field.variables : ["x", "y", "z"].slice(0, field.components.length))
+
+/**
+ * With nothing else to choose the inputs from, the first field's: its first
+ * variable on the x-axis, and in space its second too.
+ */
+function fieldInputs(spec: PlotSpec, reading: Reading): string[] | null {
+  const [field] = spec.fields
+  if (!field || spec.series.length || reading.pending.tangents.length || reading.pending.fills.length) return null
+  return fieldVariables(field).slice(0, field.components.length === 3 ? 2 : 1)
+}
+
+/** Each field's variables must be the plot's axes, and anything else in it needs a value. */
+function resolveFields(spec: PlotSpec, reading: Reading) {
+  spec.fields = spec.fields.filter((field) => attempt(reading, () => resolveField(field, spec)))
+  if (spec.fields.length) return
+  for (const { key, line } of reading.fieldOptions) {
+    const note = `"${key}:" on line ${line} only applies to vector fields, so it was ignored.`
+    if (!spec.notes.includes(note)) spec.notes.push(note)
+  }
+}
+
+function resolveField(field: Field, spec: PlotSpec) {
+  const { line } = field
+  const spatial = field.components.length === 3
+  if (spec.dimensions === 3 && !spatial) {
+    throw new ExtractError("A vector field in the plane can't go in a 3D plot. Give it a third component, like (-y, x, 0).", line)
+  }
+  const variables = fieldVariables(field)
+  const axes = spatial ? [spec.variable, spec.variable2!] : [spec.variable]
+  if (axes.some((v, k) => variables[k] !== v)) {
+    const shown = variables.map(show).join(", ")
+    throw new ExtractError(
+      spatial
+        ? `This field is over ${shown}, but the plot's other lines are over ${show(spec.variable)} and ${show(spec.variable2!)}.`
+        : `This field is over ${shown}, but the x-axis variable is ${show(spec.variable)}.`,
+      line,
+    )
+  }
+  const extra = [...new Set(field.components.flatMap((c) => variablesOf(c)))].filter((v) => !(v in spec.parameters) && !variables.includes(v))
+  if (extra.length) {
+    const names = variables.map(show)
+    const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : names[0]
+    throw new ExtractError(`This field uses ${show(extra[0])}, which isn't ${list}. Give it a value, like "${variableSource(extra[0])} = 2".`, line)
+  }
+  field.variables = variables
 }
 
 // ── Resolving what depends on the variables ─────────────────────────────────
@@ -288,6 +359,13 @@ function resolveRanges(spec: PlotSpec, reading: Reading) {
       const range = spec[key]
       if (log && range && range.min <= 0) throw new ExtractError(`A log axis has to start above 0, like "${key}: 0.1 to 1000 log".`, line)
     })
+  }
+  if ((spec.xLog || spec.yLog) && spec.fields.length) {
+    spec.fields = spec.fields.filter((field) =>
+      attempt(reading, () => {
+        throw new ExtractError("Vector fields can't be drawn on log axes.", field.line)
+      }),
+    )
   }
   if ((spec.xLog || spec.yLog) && spec.dimensions === 3) {
     attempt(reading, () => {

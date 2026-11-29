@@ -1,6 +1,6 @@
 // Draws a 3D plot: surfaces z = f(x, y), 3D parametric curves and surfaces,
-// contours on the floor, and over the s-plane, poles, zeros and the
-// jω-axis. Everything becomes faces, lines and markers in one scene, painted
+// vector fields, contours on the floor, and over the s-plane, poles, zeros
+// and the jω-axis. Everything becomes faces, lines and markers in one scene, painted
 // back to front (scene.ts).
 
 import { attemptLine, LineError, type Problem } from "../errors.ts"
@@ -9,12 +9,14 @@ import { compile } from "../math/evaluate.ts"
 import { hasImpulse } from "../math/impulse.ts"
 import type { Domain } from "../parse/condition.ts"
 import { pretty } from "../parse/pretty.ts"
+import { colouredBySize, fieldLabel } from "../plot2d/fields.ts"
 import { colorFor } from "../plot2d/palette.ts"
 import { autoRange, DEFAULT_X, defaultRange, fit, takeIn } from "../plot2d/ranges.ts"
 import { themeColors } from "../style/color.ts"
-import { heightColor } from "../style/heightmap.ts"
+import { heightShade } from "../style/heightmap.ts"
 import { DEFAULT_WIDTH } from "../style/style.ts"
 import { BOX_HEIGHT, type Box } from "./camera.ts"
+import { fieldPrimitives, sampleField } from "./fields.ts"
 import { floorContours } from "./floor.ts"
 import type { Entry } from "./legend.ts"
 import { type SurfaceMesh, surfaceFaces } from "./mesh.ts"
@@ -27,6 +29,7 @@ import { cameraFor, DEFAULT_VIEW, type Frame3d, renderSpaceSvg } from "./svg3d.t
 // Odd, so a range symmetric about 0 isn't sampled at 0, where a pole like
 // 1/|s| would leave a hole.
 const GRID = 41
+const FIELD_WIDTH = 1.5
 
 /** The plot's SVG, or null when nothing in it could be drawn. */
 export function renderSpace(spec: PlotSpec, problems: Problem[]): string | null {
@@ -37,10 +40,14 @@ export function renderSpace(spec: PlotSpec, problems: Problem[]): string | null 
   const y = spec.y ?? xyRange(spec.series.map((s) => s.domain2), points.map((p) => p[1]))
 
   const surfaces = spec.series.flatMap((series) => attemptLine(problems, () => [{ series, mesh: sampleSurface(series, spec, x, y) }]) ?? [])
-  if (surfaces.length + objects.length === 0) return null
-  let box: Box = { x, y, z: spec.z ?? autoRange([...surfaces.flatMap((s) => s.mesh.zs.flat()), ...points.map((p) => p[2])].filter(Number.isFinite)) }
+  if (surfaces.length + objects.length + spec.fields.length === 0) return null
+  // With only vector fields there are no heights to fit, so z gets the default range.
+  const heights = [...surfaces.flatMap((s) => s.mesh.zs.flat()), ...points.map((p) => p[2])].filter(Number.isFinite)
+  let box: Box = { x, y, z: spec.z ?? (heights.length ? autoRange(heights) : DEFAULT_X) }
   // Parametric objects drawn alone keep their shape: a sphere stays round.
-  if (surfaces.length === 0 && !spec.x && !spec.y && !spec.z) box = equalUnits({ x, y, z: fit(points.map((p) => p[2])) })
+  // A vector field alone keeps x and y at their default, and z as tall as the box allows.
+  const fieldZ = { ...DEFAULT_X, min: DEFAULT_X.min * BOX_HEIGHT, max: DEFAULT_X.max * BOX_HEIGHT }
+  if (surfaces.length === 0 && !spec.x && !spec.y && !spec.z) box = equalUnits({ x, y, z: points.length ? fit(points.map((p) => p[2])) : fieldZ })
 
   // One surface alone is coloured by height unless given a colour; several get one each.
   const many = surfaces.length + objects.filter((o) => o.sampled.kind === "surface").length > 1
@@ -59,23 +66,41 @@ export function renderSpace(spec: PlotSpec, problems: Problem[]): string | null 
     view: spec.view ?? DEFAULT_VIEW,
   }
   const entries: Entry[] = []
-  surfaces.forEach(({ series, mesh }) => entries.push({ label: surfaceLabel(series), color: mesh.color ?? heightColor(0.5), line: false }))
+  // A legend key in its own colour, or the middle of the scale for something coloured by value.
+  const entryColor = (own: string | null) => {
+    const { light, dark } = own ? { light: own, dark: null } : heightShade(0.5, spec.gradient)
+    return { color: light, dark }
+  }
+  surfaces.forEach(({ series, mesh }) => entries.push({ label: surfaceLabel(series), ...entryColor(mesh.color), line: false }))
   objects.forEach(({ path, sampled }, k) => {
     const index = surfaces.length + k
     const color = sampled.kind === "curve" ? themeColors(colorFor(spec, index, path.style?.color), spec.exactColors).light : surfaceColor(index, path.style)
-    entries.push({ label: objectLabel(path), color: color ?? heightColor(0.5), line: sampled.kind === "curve" })
+    entries.push({ label: objectLabel(path), ...entryColor(color), line: sampled.kind === "curve" })
   })
+  // Vector fields are sampled once the box is known, since they fill it.
+  const fields = spec.fields.flatMap((field) => attemptLine(problems, () => [{ field, arrows: sampleField(field, spec, box) }]) ?? [])
+  const fieldColor = (index: number, field: (typeof fields)[number]["field"]) => themeColors(colorFor(spec, index, field.style?.color), spec.exactColors).light
+  fields.forEach(({ field }, k) => {
+    const own = colouredBySize(field, spec) ? null : fieldColor(surfaces.length + objects.length + k, field)
+    entries.push({ label: fieldLabel(field), ...entryColor(own), line: true, arrow: true })
+  })
+  if (surfaces.length + objects.length + fields.length === 0) return null
   if (surfaces.some((s) => s.series.transfer) && x.min <= 0 && x.max >= 0) entries.push({ label: "jω-axis: |H(jω)|", color: "currentColor", line: true })
   if (spec.legend ?? true) frame.entries = entries
 
   const camera = cameraFor(frame)
   const primitives: Primitive[] = []
-  for (const { mesh } of surfaces) primitives.push(...surfaceFaces(mesh, camera))
+  for (const { mesh } of surfaces) primitives.push(...surfaceFaces(mesh, camera, spec.gradient))
   objects.forEach(({ path, sampled }, k) => {
     const entry = entries[surfaces.length + k]
-    primitives.push(...parametricPrimitives(sampled, sampled.kind === "curve" ? entry.color : surfaceColor(surfaces.length + k, path.style), path.style?.width ?? spec.thickness ?? DEFAULT_WIDTH, camera))
+    primitives.push(...parametricPrimitives(sampled, sampled.kind === "curve" ? entry.color : surfaceColor(surfaces.length + k, path.style), path.style?.width ?? spec.thickness ?? DEFAULT_WIDTH, camera, spec.gradient))
   })
-  if (spec.contour === "floor") primitives.push(...floorContours(surfaces.map((s) => s.mesh), spec.levels, camera))
+  fields.forEach(({ field, arrows }, k) => {
+    const own = fieldColor(surfaces.length + objects.length + k, field)
+    const color = colouredBySize(field, spec) ? (t: number) => heightShade(t, spec.gradient) : () => ({ light: own, dark: null })
+    primitives.push(...fieldPrimitives(arrows, color, field.style?.width ?? spec.thickness ?? FIELD_WIDTH, camera))
+  })
+  if (spec.contour === "floor") primitives.push(...floorContours(surfaces.map((s) => s.mesh), spec.levels, camera, spec.gradient))
   for (const { series } of surfaces) primitives.push(...splanePrimitives(series, spec, camera))
   return renderSpaceSvg(frame, camera, primitives)
 }
@@ -137,14 +162,18 @@ function objectLabel(path: Path3d): string {
   return (path.label ? `${path.label} = ${shown}` : shown) + (ranges.length ? ` (${ranges.join(", ")})` : "")
 }
 
-/** Axis titles: the variables, and for one labelled surface its label on z; |H(s)| over the s-plane. */
+/**
+ * Axis titles: the variables, and for one labelled surface its label on z;
+ * |H(s)| over the s-plane. A vector field alone names all three.
+ */
 function labels(spec: PlotSpec, series: Series[]) {
   const name = (v: string) => pretty({ kind: "variable", name: v })
   const one = series.length === 1 ? series[0] : null
-  const zDefault = one?.transfer && one.label && !one.label.startsWith("|") ? `|${one.label}|` : (one?.label ?? (series.length ? null : "z"))
+  const field = series.length === 0 ? spec.fields[0]?.variables : undefined
+  const zDefault = one?.transfer && one.label && !one.label.startsWith("|") ? `|${one.label}|` : (one?.label ?? (series.length ? null : field ? name(field[2]) : "z"))
   return {
-    x: spec.xLabel ?? (series.length ? name(spec.variable) : "x"),
-    y: spec.yLabel ?? (series.length && spec.variable2 ? name(spec.variable2) : "y"),
+    x: spec.xLabel ?? (series.length ? name(spec.variable) : field ? name(field[0]) : "x"),
+    y: spec.yLabel ?? (series.length && spec.variable2 ? name(spec.variable2) : field ? name(field[1]) : "y"),
     z: spec.zLabel ?? zDefault,
   }
 }

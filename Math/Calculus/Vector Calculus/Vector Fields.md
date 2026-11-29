@@ -16,9 +16,9 @@ x
 $$
 and would be visualized as,
 ```plot
-F(x, y) = -y+x
+\vec{F}(x, y) = (-y, x)
+view: 40, 45
 ```
-![](https://tutorial.math.lamar.edu/Classes/CalcIII/VectorFields_Files/image002.png)
 One can see here that at each point $(x, y)$, there is a vector equal to $\begin{pmatrix} -y \\ x \end{pmatrix}$. At $(1, 2)$, we see a vector equal to $\begin{pmatrix} -2 \\ 1 \end{pmatrix}$.
 
 A sample 3D vector field might be,
@@ -31,9 +31,9 @@ $$
 $$
 which is visualized as,
 
-![](https://tutorial.math.lamar.edu/Classes/CalcIII/VectorFields_Files/image003.png)
-![](https://tutorial.math.lamar.edu/Classes/CalcIII/VectorFields_Files/image004.png)
-
+```plot
+field F(x, y, z)=(2x, -2y, -2x)
+```
 We can see here, too, that at a point $(1, 2, 3)$ there is a vector equal to $\begin{pmatrix} 2 \\ -4 \\ -2 \end{pmatrix}$.
 For much of calculus and physics, a vector field is required to be (and naturally is) [[Smoothness|smooth]] at all points.
 ## The 'Del' Operator

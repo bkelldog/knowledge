@@ -8,8 +8,7 @@ import type { RenderOptions } from "../index.ts"
 import { compile } from "../math/evaluate.ts"
 import { pretty } from "../parse/pretty.ts"
 import { contour, contourLevels, type Grid, sampleGrid, steps } from "../sample/contour.ts"
-import { themeColors } from "../style/color.ts"
-import { heightColor } from "../style/heightmap.ts"
+import { heightTheme } from "../style/heightmap.ts"
 import { renderSvg } from "../svg2d/svg.ts"
 import type { Annotation, Curve } from "../svg2d/types.ts"
 import { curveStyle } from "./context.ts"
@@ -38,11 +37,11 @@ export function renderContourMap(spec: PlotSpec, source: string, options: Render
   grids.forEach(({ series, grid, f }, k) => {
     const own = curveStyle(spec, k, series.style)
     // The legend lists each surface once; the level lines aren't listed.
-    curves.push({ pieces: [], impulses: [], label: seriesLabel(series), markers: [], ...own, color: single && !series.style?.color ? themeColors({ light: heightColor(0.5), dark: null }, spec.exactColors) : own.color })
+    curves.push({ pieces: [], impulses: [], label: seriesLabel(series), markers: [], ...own, color: single && !series.style?.color ? heightTheme(0.5, spec.gradient, spec.exactColors) : own.color })
     for (const level of levels) {
       const pieces = contour(grid, level, f)
       if (pieces.length === 0) continue
-      const color = single && !series.style?.color ? themeColors({ light: heightColor((level - z.min) / (z.max - z.min)), dark: null }, spec.exactColors) : own.color
+      const color = single && !series.style?.color ? heightTheme((level - z.min) / (z.max - z.min), spec.gradient, spec.exactColors) : own.color
       curves.push({ pieces, impulses: [], label: String(level), markers: [], color, width: series.style?.width ?? 1.5, dash: own.dash, inLegend: false })
       annotations.push(levelLabel(pieces, level, color))
     }

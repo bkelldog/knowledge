@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="'Latin Modern Roman','CMU Serif','Times New Roman',serif">
+  <style>
+    .ink    { fill: #222; }
+    .stroke { stroke: #222; }
+    .paper  { fill: #fff; }
+    @media (prefers-color-scheme: dark) {
+      .ink    { fill: #ddd; }
+      .stroke { stroke: #ddd; }
+      .paper  { fill: #1e1e1e; }
+    }
+    text { font-size: 17px; }
+    .var { font-style: italic; }
+    .sub { font-size: 12px; }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" class="ink"/>
+    </marker>
+    <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" class="ink"/>
+    </marker>
+  </defs>
+
+  <!-- axes -->
+  <line x1="40" y1="380" x2="725" y2="380" class="stroke" stroke-width="1.5" marker-end="url(#ahs)"/>
+  <text x="732" y="385" class="var ink">x</text>
+  <line x1="230" y1="380" x2="230" y2="30" class="stroke" stroke-width="1.5" marker-end="url(#ahs)"/>
+  <text x="236" y="34" class="var ink">y</text>
+
+  <!-- projections of A onto the axes -->
+  <g class="stroke" stroke-width="1" stroke-dasharray="7 5" fill="none">
+    <line x1="230" y1="120" x2="600" y2="120"/>
+    <line x1="600" y1="120" x2="600" y2="380"/>
+  </g>
+  <text x="222" y="125" class="var ink" text-anchor="end">y<tspan class="sub" dy="4">1</tspan></text>
+  <text x="600" y="402" class="var ink" text-anchor="middle">x<tspan class="sub" dy="4">1</tspan></text>
+
+  <!-- distances r+, r, r- -->
+  <g class="stroke" stroke-width="1" stroke-dasharray="7 5" fill="none">
+    <line x1="140" y1="380" x2="600" y2="120"/>
+    <line x1="230" y1="380" x2="600" y2="120"/>
+    <line x1="320" y1="380" x2="600" y2="120"/>
+  </g>
+  <text x="352" y="242" class="var ink">r<tspan class="sub" dy="4">+</tspan></text>
+  <text x="392" y="280" class="var ink">r</text>
+  <text x="414" y="314" class="var ink">r<tspan class="sub" dy="4">−</tspan></text>
+
+  <!-- angles at +q and at the origin -->
+  <path d="M185,380 A45,45 0 0 0 179.2,357.9" fill="none" class="stroke" stroke-width="1"/>
+  <text x="196" y="369" class="var ink">θ<tspan class="sub" dy="4">+</tspan></text>
+  <path d="M275,380 A45,45 0 0 0 266.8,354.1" fill="none" class="stroke" stroke-width="1"/>
+  <text x="285" y="368" class="var ink">θ</text>
+
+  <!-- E- : toward -q -->
+  <line x1="600" y1="120" x2="446" y2="263" class="stroke" stroke-width="2.4" marker-end="url(#ah)"/>
+  <text x="540" y="212" class="var ink">E<tspan class="sub" dy="4">−</tspan></text>
+
+  <!-- E+ : away from +q, with its x and y components -->
+  <line x1="600" y1="120" x2="694" y2="120" class="stroke" stroke-width="2" marker-end="url(#ahs)"/>
+  <line x1="696" y1="120" x2="696" y2="68" class="stroke" stroke-width="2" marker-end="url(#ahs)"/>
+  <line x1="600" y1="120" x2="694" y2="67" class="stroke" stroke-width="2.4" marker-end="url(#ah)"/>
+  <path d="M640,120 A40,40 0 0 0 634.8,100.3" fill="none" class="stroke" stroke-width="1"/>
+  <text x="648" y="112" class="var ink">θ<tspan class="sub" dy="4">+</tspan></text>
+  <text x="702" y="60" class="var ink">E<tspan class="sub" dy="4">+</tspan></text>
+
+  <!-- point A -->
+  <text x="588" y="108" class="var ink" text-anchor="end">A</text>
+
+  <!-- charges -->
+  <circle cx="140" cy="380" r="5" class="paper stroke" stroke-width="1.5"/>
+  <circle cx="320" cy="380" r="5" class="paper stroke" stroke-width="1.5"/>
+
+  <!-- axis labels -->
+  <text x="140" y="404" class="ink" text-anchor="middle">+<tspan class="var">q</tspan></text>
+  <text x="185" y="404" class="ink" text-anchor="middle"><tspan class="var">a</tspan>/2</text>
+  <text x="230" y="404" class="ink" text-anchor="middle">0</text>
+  <text x="275" y="404" class="ink" text-anchor="middle"><tspan class="var">a</tspan>/2</text>
+  <text x="320" y="404" class="ink" text-anchor="middle">−<tspan class="var">q</tspan></text>
+</svg>

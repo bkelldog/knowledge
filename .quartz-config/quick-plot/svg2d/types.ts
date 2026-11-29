@@ -16,6 +16,8 @@ export interface Curve {
   impulses: { x: number; weight: number }[]
   /** A discrete signal: a stem from 0 to each value, with a dot on top. */
   stems?: { x: number; y: number }[]
+  /** A vector field's arrows, from (x, y) to (tx, ty). */
+  arrows?: { x: number; y: number; tx: number; ty: number }[]
   label: string
   markers: Marker[]
   color: { light: string; dark: string }
@@ -23,6 +25,8 @@ export interface Curve {
   dash: "solid" | "dashed" | "dotted"
   /** Listed in the legend; contour lines aren't, one at each level. */
   inLegend?: boolean
+  /** The legend's key: a line (the default), or an arrow for a vector field. */
+  key?: "line" | "arrow"
 }
 
 /** A shaded area: runs of [x, top, bottom]. */

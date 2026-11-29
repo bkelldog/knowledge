@@ -22,7 +22,7 @@ function problemHtml(problem: Problem, cls: string): string {
 export function plotHtml(source: string): { html: string; errors: string[] } {
   // Quartz pages are light unless its theme script says dark, so don't fall
   // back to the system setting the way a plain page would.
-  const result = renderPlot(source, { followSystemTheme: false })
+  const result = renderPlot(source, { followSystemTheme: false, gradient: "ink" })
   if (!result.ok) {
     return { html: `<div class="quick-plot">${problemHtml(result, "quick-plot-error")}</div>`, errors: [`Line ${result.line}: ${result.message}`] }
   }

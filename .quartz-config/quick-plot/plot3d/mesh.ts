@@ -17,6 +17,7 @@ import type { Range } from "../extract/spec.ts"
 import type { Camera } from "./camera.ts"
 import { clipPolygon, clipToBox } from "./clip.ts"
 import type { Primitive } from "./scene.ts"
+import type { GradientName } from "../style/heightmap.ts"
 import { shadedFace } from "./shading.ts"
 import type { Vec3 } from "./vec.ts"
 
@@ -37,7 +38,7 @@ export interface SurfaceMesh {
   others: ((x: number, y: number) => number)[]
 }
 
-export function surfaceFaces(mesh: SurfaceMesh, camera: Camera): Primitive[] {
+export function surfaceFaces(mesh: SurfaceMesh, camera: Camera, gradient: GradientName): Primitive[] {
   const faces: Primitive[] = []
   const z = camera.box.z
   const { xs, ys, zs, f } = mesh
@@ -98,7 +99,7 @@ export function surfaceFaces(mesh: SurfaceMesh, camera: Camera): Primitive[] {
     }
     for (const piece of pieces) {
       const inside = clipToBox(piece, camera.box)
-      if (inside.length >= 3) faces.push(shadedFace(inside, mesh.color, camera))
+      if (inside.length >= 3) faces.push(shadedFace(inside, mesh.color, camera, gradient))
     }
   }
 }

@@ -16,6 +16,7 @@ import { ExtractError, type PlotSpec } from "./extract/spec.ts"
 import { renderContourMap } from "./plot2d/contour-map.ts"
 import { renderFlat } from "./plot2d/plot2d.ts"
 import { renderSpace } from "./plot3d/plot3d.ts"
+import type { GradientName } from "./style/heightmap.ts"
 
 export type { Problem } from "./errors.ts"
 export { extract, extractAll } from "./extract/extract.ts"
@@ -44,6 +45,12 @@ export interface RenderOptions {
    * page without its theme script is light, so the Quartz build turns it off.
    */
   followSystemTheme?: boolean
+  /**
+   * The scale for colouring by value: a single surface, contour lines, a
+   * vector field's arrows. "viridis" (the default) or "ink", the knowledge
+   * base's theme, which the Quartz build uses.
+   */
+  gradient?: GradientName
 }
 
 /**
@@ -60,6 +67,7 @@ export function renderPlot(source: string, options: RenderOptions = {}): PlotRes
     throw e
   }
   const { spec } = read
+  spec.gradient = options.gradient ?? "viridis"
   const problems = read.problems.map(toProblem)
   const svg = draw(spec, source, options, problems)
   if (svg === null) return { ok: false, ...(problems[0] ?? { line: 1, message: "Nothing could be drawn." }) }

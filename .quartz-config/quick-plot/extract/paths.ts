@@ -23,7 +23,7 @@ export function resolvePath(path: Path, spec: PlotSpec) {
     path.y = { kind: "binary", op: "*", left: r, right: { kind: "call", name: "sin", args: [theta] } }
   } else {
     if (free.length === 0) throw new ExtractError("A parametric curve needs a variable to run along, like (cos t, sin t).", line)
-    if (free.length > 1) throw new ExtractError(`A parametric curve runs along one variable, but this uses ${free.map(show).join(" and ")}. Give the others values, like "${variableSource(free[1])} = 2".`, line)
+    if (free.length > 1) throw new ExtractError(`A parametric curve runs along one variable, but this uses ${free.map(show).join(" and ")}. Give the others values, like "${variableSource(free[1])} = 2"${free.length === 2 ? `, or for a vector field write \\vec{F}(${[...free].sort().map(variableSource).join(", ")}) = (…) or start the line with "field"` : ""}.`, line)
     path.parameter = free[0]
   }
   if (!path.condition) return

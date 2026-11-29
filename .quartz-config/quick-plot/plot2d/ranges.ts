@@ -10,7 +10,7 @@ export const DEFAULT_X = { min: -5, max: 5, piTicks: false }
 export const DEFAULT_LOG_X = { min: 0.01, max: 100, piTicks: false }
 // The plot area's width over its height, roughly, for curves that should keep
 // their shape, like a circle drawn as (cos t, sin t).
-const PLOT_ASPECT = 1.65
+export const PLOT_ASPECT = 1.65
 
 /** A range around some values, with a margin. */
 export function fit(values: number[]) {

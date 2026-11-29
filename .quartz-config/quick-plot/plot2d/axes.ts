@@ -1,6 +1,7 @@
 // Choosing a 2D plot's axes: the x range before anything is sampled, and the
 // y range from everything drawn. Shapes drawn alone (parametric curves and
-// equations) get axes that fit them, a unit as long across as up.
+// equations) get axes that fit them, a unit as long across as up. A vector
+// field covers the whole plot, so it gets the same range up as across.
 
 import type { PlotSpec, Range } from "../extract/spec.ts"
 import type { Annotation, Area, Curve } from "../svg2d/types.ts"
@@ -20,6 +21,7 @@ const onlyShapes = (spec: PlotSpec, shapes: Shapes) => spec.series.length === 0 
 export function xRange(spec: PlotSpec, shapes: Shapes): { min: number; max: number; piTicks: boolean } {
   if (spec.x) return spec.x
   if (spec.xLog) return DEFAULT_LOG_X
+  if (spec.fields.length && spec.series.length === 0 && spec.fills.length === 0) return takeIn(DEFAULT_X, shapes.xs)
   if (onlyShapes(spec, shapes)) return fit(shapes.xs)
   if (spec.series.length === 0 && spec.fills.length === 0) return DEFAULT_X
   return takeIn(defaultRange(spec.series.map((s) => s.domain)), shapes.xs)
@@ -35,6 +37,12 @@ export function axisRanges(
 ): [Range, Range] {
   const xAxis: Range = { min: sx.to(x.min), max: sx.to(x.max), piTicks: x.piTicks && !spec.xLog, log: spec.xLog }
   if (spec.y) return [xAxis, { min: sy.to(spec.y.min), max: sy.to(spec.y.max), piTicks: spec.y.piTicks && !spec.yLog, log: spec.yLog }]
+  // A field's arrows are drawn wherever the plot shows, so up is like across:
+  // the same range, and without an x: line, a unit as long both ways.
+  if (spec.fields.length) {
+    const yAxis: Range = { ...takeIn(xAxis, shapes.ys), log: false }
+    return spec.x ? [xAxis, yAxis] : equalAspect(xAxis, yAxis)
+  }
   // Shapes drawn alone keep their shape: a circle stays round.
   if (onlyShapes(spec, shapes) && !spec.x && !spec.xLog && !spec.yLog) return equalAspect(xAxis, fit(shapes.ys))
 

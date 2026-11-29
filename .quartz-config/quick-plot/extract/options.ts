@@ -1,13 +1,14 @@
 // Options, the "key: value" lines: title, labels, grid, legend, colours,
-// thickness, the 3D view and resolution, axis scales, and contours.
+// thickness, the 3D view and resolution, axis scales, contours, and the
+// arrows of vector fields.
 
 import { type Color, parseColor, splitStyle } from "../style/style.ts"
-import { type ContourMode, ExtractError, type View, withLine } from "./spec.ts"
+import { type ArrowLength, type ContourMode, ExtractError, type View, withLine } from "./spec.ts"
 
 export const OPTION_KEYS = [
   "title", "x", "y", "z", "xlabel", "ylabel", "zlabel", "grid", "legend", "var", "variable", "view",
   "resolution", "thickness", "colors", "colours", "contrast", "xscale", "yscale", "contour", "contours",
-  "levels", "splane",
+  "levels", "splane", "density", "arrows",
 ] as const
 export const OPTIONS_3D = ["z", "zlabel", "view", "resolution", "contour", "contours", "levels"]
 export type OptionKey = (typeof OPTION_KEYS)[number]
@@ -86,4 +87,24 @@ export function parseLevels(value: string, line: number): number | number[] {
     return n
   }
   return [...numbers].sort((a, b) => a - b)
+}
+
+/** Arrows along each side of a vector field's grid: a number from 2 to 60, or sparse, normal, dense. */
+export function parseDensity(value: string, line: number): number {
+  const words: Record<string, number> = { sparse: 9, low: 9, normal: 17, medium: 17, dense: 27, high: 27 }
+  const word = value.toLowerCase()
+  if (word in words) return words[word]
+  const n = Number(value)
+  if (!Number.isInteger(n) || n < 2 || n > 60) {
+    throw new ExtractError(`Write the density as sparse, normal or dense, or a number of arrows along each side from 2 to 60, like "density: 20".`, line)
+  }
+  return n
+}
+
+/** scaled (arrows as long as the vectors, in proportion) or equal (all one length, coloured by size). */
+export function parseArrows(value: string, line: number): ArrowLength {
+  const word = value.toLowerCase()
+  if (["scaled", "scale", "proportional", "magnitude"].includes(word)) return "scaled"
+  if (["equal", "same", "unit", "normalized", "normalised", "direction"].includes(word)) return "equal"
+  throw new ExtractError(`Write the arrows as scaled (as long as each vector, in proportion) or equal (all one length), not "${value}".`, line)
 }

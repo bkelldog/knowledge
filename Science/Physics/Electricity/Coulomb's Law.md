@@ -1,4 +1,4 @@
-Coulomb's Law defines the magnitude and direction of the *Coulomb Force*, which is a force exerted by electrically charged particles or bodies **at rest** on other charged particles or bodies, with that force being either attractive between unlike charges or repulsive between like charges.
+Coulomb's Law defines the magnitude and direction of the Coulomb Force, which is a force exerted by electrically charged particles or bodies **at rest** on other charged particles or bodies, with that force being either attractive between unlike charges or repulsive between like charges.
 # Definition
 If we have two charges, $q_1$ and $q_2$, then the Coulomb force exerted by $q_1$ onto $q_2$ is,
 $$

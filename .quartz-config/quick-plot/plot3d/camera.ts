@@ -29,6 +29,8 @@ export interface Camera {
   screen: (p: Vec3) => ScreenPoint
   /** Seen from below: the floor is then at the top of the box. */
   fromBelow: boolean
+  /** The direction away from the viewer, in box coordinates. */
+  away: Vec3
 }
 
 export function makeCamera(box: Box, view: View, area: { x0: number; x1: number; y0: number; y1: number }): Camera {
@@ -65,5 +67,7 @@ export function makeCamera(box: Box, view: View, area: { x0: number; x1: number;
       return { x: cx + (q.u - (uMin + uMax) / 2) * scale, y: cy - (q.v - (vMin + vMax) / 2) * scale, depth: q.depth }
     },
     fromBelow: E < 0,
+    // The direction depth grows along, from project above.
+    away: [sinA * cosE, cosA * cosE, -sinE],
   }
 }

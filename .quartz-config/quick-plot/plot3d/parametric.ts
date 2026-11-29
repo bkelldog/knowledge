@@ -8,6 +8,7 @@ import { compile } from "../math/evaluate.ts"
 import type { Camera } from "./camera.ts"
 import { clipSegment, clipToBox } from "./clip.ts"
 import type { Primitive } from "./scene.ts"
+import type { GradientName } from "../style/heightmap.ts"
 import { shadedFace } from "./shading.ts"
 import type { Vec3 } from "./vec.ts"
 
@@ -52,7 +53,7 @@ export function pointsOf(sampled: Sampled3d): Vec3[] {
   return (sampled.kind === "curve" ? sampled.pieces.flat() : sampled.grid.flat()).filter((p) => p.every(Number.isFinite))
 }
 
-export function parametricPrimitives(sampled: Sampled3d, color: string | null, width: number, camera: Camera): Primitive[] {
+export function parametricPrimitives(sampled: Sampled3d, color: string | null, width: number, camera: Camera, gradient: GradientName): Primitive[] {
   const out: Primitive[] = []
   if (sampled.kind === "curve") {
     for (const piece of sampled.pieces) {
@@ -69,7 +70,7 @@ export function parametricPrimitives(sampled: Sampled3d, color: string | null, w
       const quad = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
       if (!quad.every((p) => p.every(Number.isFinite))) continue
       const inside = clipToBox(quad, camera.box)
-      if (inside.length >= 3) out.push(shadedFace(inside, color, camera))
+      if (inside.length >= 3) out.push(shadedFace(inside, color, camera, gradient))
     }
   }
   return out

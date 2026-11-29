@@ -2,10 +2,12 @@
 # Notations
 ## Basic Algebra
 
-| Meaning     | Symbol        | Notation      |
-| ----------- | ------------- | ------------- |
-| Square Root | $\sqrt{x}$    | \sqrt{x}      |
-| $n$-th Root | $\sqrt[n]{x}$ | \sqrt\[n\]{x} |
+| Meaning      | Symbol        | Notation      |
+| ------------ | ------------- | ------------- |
+| Plus / Minus | $\pm$         | \pm           |
+| minus / Plus | $\mp$         | \mp           |
+| Square Root  | $\sqrt{x}$    | \sqrt{x}      |
+| $n$-th Root  | $\sqrt[n]{x}$ | \sqrt\[n\]{x} |
 
 
 ## Vectors

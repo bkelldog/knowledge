@@ -4,6 +4,7 @@
 
 import type { Node } from "../math/ast.ts"
 import type { Condition, Domain } from "../parse/condition.ts"
+import type { GradientName } from "../style/heightmap.ts"
 import type { Color, Style } from "../style/style.ts"
 
 export interface Range {
@@ -72,6 +73,26 @@ export interface Path3d {
   domains: { min: number; max: number; text: string | null }[]
   style: Style | null
 }
+
+/**
+ * A vector field, F(x, y) = (P, Q) in 2D or F(x, y, z) = (P, Q, R) in 3D,
+ * drawn as arrows on a grid. Only made when asked for: with a field keyword
+ * or a \vec on the name (extract/fields.ts).
+ */
+export interface Field {
+  /** One per dimension: two for a 2D field, three for a 3D one. */
+  components: Node[]
+  written: Node[]
+  /** As shown in the legend, like F(x, y); null for none. */
+  label: string | null
+  /** Named in the label, as in F(u, v) = …; empty to use x, y (and z). */
+  variables: string[]
+  line: number
+  style: Style | null
+}
+
+/** How long a vector field's arrows are: in proportion to the vector, or all the same. */
+export type ArrowLength = "scaled" | "equal"
 
 /** Contour lines: none, a flat map instead of a surface, or under the surface. */
 export type ContourMode = "off" | "map" | "floor"
@@ -180,13 +201,19 @@ export interface PlotSpec {
   yLog: boolean
   implicits: Implicit[]
   paths3d: Path3d[]
-  /** 3 for surfaces and 3D parametric curves; 2 otherwise. */
+  fields: Field[]
+  /** Arrows along each side of a vector field's grid; null for the default. */
+  density: number | null
+  arrows: ArrowLength
+  /** 3 for surfaces, 3D parametric curves and 3D vector fields; 2 otherwise. */
   dimensions: 2 | 3
   contour: ContourMode
   /** How many contour levels, or the levels themselves; null for about 10. */
   levels: number | number[] | null
   /** Draw transfer functions over the s-plane, even without a capital H(s) label. */
   splane: boolean
+  /** The scale for colouring by value; set by renderPlot from its options, not by the block. */
+  gradient: GradientName
   notes: string[]
 }
 
@@ -219,10 +246,14 @@ export function newSpec(functions: Record<string, DefinedFunction>): PlotSpec {
     yLog: false,
     implicits: [],
     paths3d: [],
+    fields: [],
+    density: null,
+    arrows: "scaled",
     dimensions: 2,
     contour: "off",
     levels: null,
     splane: false,
+    gradient: "viridis",
     notes: [],
   }
 }

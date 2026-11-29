@@ -7,13 +7,20 @@ import { BACKGROUND, r } from "../svg2d/util.ts"
 import type { Camera } from "./camera.ts"
 import type { Vec3 } from "./vec.ts"
 
+// Lines and faces may carry a colour for dark pages, switched in by this
+// stylesheet under Obsidian's and Quartz's dark-theme markers; without one
+// they keep their colour in both themes.
+export const DARK_CSS =
+  ".theme-dark .qp-dkf,[saved-theme=dark] .qp-dkf{fill:var(--qp-f);stroke:var(--qp-s)}" +
+  ".theme-dark .qp-dks,[saved-theme=dark] .qp-dks{stroke:var(--qp-s)}"
+
 export type Primitive =
-  | { kind: "face"; points: Vec3[]; fill: string }
+  | { kind: "face"; points: Vec3[]; fill: string; dark?: string | null }
   /**
    * A segment. `lift` draws it just in front of faces at the same depth, for
    * a line lying on a surface, like the jω-axis on |H(s)|.
    */
-  | { kind: "line"; points: [Vec3, Vec3]; color: string; width: number; dashed?: boolean; lift?: boolean }
+  | { kind: "line"; points: [Vec3, Vec3]; color: string; dark?: string | null; width: number; dashed?: boolean; lift?: boolean }
   /** Drawn over everything, so a pole's cross on the floor shows through the surface above it. */
   | { kind: "marker"; at: Vec3; shape: "cross" | "ring"; color: string }
 
@@ -35,11 +42,12 @@ export function paint(primitives: Primitive[], camera: Camera): string {
     if (p.kind === "face") {
       // The edge in the face's own colour, slightly darker, hides the
       // hairline seams between faces and reads as a light mesh.
-      return `<path d="M${points.map(at).join("L")}Z" fill="${p.fill}" stroke="${darker(p.fill)}"/>`
+      const dark = p.dark ? ` class="qp-dkf" style="--qp-f:${p.dark};--qp-s:${darker(p.dark)}"` : ""
+      return `<path d="M${points.map(at).join("L")}Z" fill="${p.fill}" stroke="${darker(p.fill)}"${dark}/>`
     }
     if (p.kind === "line") {
       const dash = p.dashed ? ` stroke-dasharray="${r(2 * p.width + 2)} ${r(2 * p.width + 2)}"` : ""
-      return `<path d="M${points.map(at).join("L")}" fill="none" stroke="${p.color}" stroke-width="${p.width}" stroke-linecap="round"${dash}/>`
+      return `<path d="M${points.map(at).join("L")}" fill="none" stroke="${p.color}" stroke-width="${p.width}" stroke-linecap="round"${dash}${p.dark ? ` class="qp-dks" style="--qp-s:${p.dark}"` : ""}/>`
     }
     const { x, y } = points[0]
     if (p.shape === "cross") {

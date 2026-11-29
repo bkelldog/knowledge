@@ -1,4 +1,10 @@
+The term *current* is used to denote the movement of electric charge, typically through some conductive material.
 
+The unit used to measure current is the ampere or amp, named for French physicist [[André-Marie Ampère]]. This unit is denoted with the capital letter A, and is defined as,
+$$
+I=\frac{\Delta Q}{\Delta t} \quad\text{or, in units,}\quad \text{amp}=\frac{\text{coulombs}}{\text{second}}
+$$
+In other words, amperage is a measure of how many coulombs of charge pass by a given point each second.
 
 ## Current Density
 Current density is a measure of the amount of charge per unit of time that flows through the unit area of a given cross section.

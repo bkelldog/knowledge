@@ -1,5 +1,6 @@
 // Draws a 2D plot: curves, discrete signals, parametric curves, equations,
-// shading and marks, worked out in axis space and handed to the SVG renderer.
+// vector fields, shading and marks, worked out in axis space and handed to
+// the SVG renderer.
 // Anything that fails on its line is noted as a problem and left out.
 
 import { attemptLine, type Problem } from "../errors.ts"
@@ -10,6 +11,7 @@ import { renderSvg } from "../svg2d/svg.ts"
 import type { Annotation, Area, Curve } from "../svg2d/types.ts"
 import { axisRanges, type Shapes, xRange } from "./axes.ts"
 import type { Context } from "./context.ts"
+import { fieldCurves } from "./fields.ts"
 import { shade } from "./fills.ts"
 import { implicitCurve, implicitExtent } from "./implicit.ts"
 import { markAnnotation } from "./marks.ts"
@@ -41,14 +43,18 @@ export function renderFlat(spec: PlotSpec, source: string, options: RenderOption
   const [xAxis, yAxis] = axisRanges(spec, x, scales, { curves, areas, annotations }, shapes)
   // Equations are traced on the final axes.
   for (const implicit of spec.implicits) add(() => implicitCurve(implicit, curves.length, context, xAxis, yAxis))
+  // So are vector fields' arrows, drawn under the curves and listed first.
+  const fields: Curve[] = []
+  for (const field of spec.fields) fields.push(...(attemptLine(problems, () => fieldCurves(field, curves.length + fields.length, context, xAxis, yAxis)) ?? []))
+  curves.unshift(...fields)
   if (curves.length + areas.length + annotations.length === 0) return null
 
   return renderSvg(curves, {
     x: xAxis,
     y: yAxis,
     title: spec.title,
-    xLabel: spec.xLabel ?? (spec.series.length || spec.fills.length || spec.implicits.length ? pretty({ kind: "variable", name: spec.variable }) : null),
-    yLabel: spec.yLabel ?? (spec.implicits.length && !spec.series.length ? "y" : null),
+    xLabel: spec.xLabel ?? (spec.series.length || spec.fills.length || spec.implicits.length || spec.fields.length ? pretty({ kind: "variable", name: spec.variable }) : null),
+    yLabel: spec.yLabel ?? (spec.fields.length && !spec.series.length ? pretty({ kind: "variable", name: spec.fields[0].variables[1] }) : spec.implicits.length && !spec.series.length ? "y" : null),
     grid: spec.grid,
     legend: spec.legend ?? true,
     id: hash(source),
