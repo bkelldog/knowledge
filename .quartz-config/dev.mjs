@@ -29,6 +29,7 @@ const OVERRIDES = [
   { from: "styles", to: "quartz/styles" },
   { from: "static", to: "quartz/static" },
   { from: "quick-plot", to: "quick-plot" },
+  { from: "quick-schematic", to: "quick-schematic" },
 ]
 
 const run = (cmd, cwd = QUARTZ_DIR) => execSync(cmd, { cwd, stdio: "inherit" })

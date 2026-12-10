@@ -43,7 +43,7 @@ jobs:
       - name: Copy favicon
         run: curl -L -o _quartz/quartz/static/icon.png https://willkelly.dev/assets/favicon.png
 
-      - name: Copy custom styles, components, static files and Quick Plot plugin
+      - name: Copy custom styles, components, static files, Quick Plot and Quick Schematic plugins
         run: |
           cp .quartz-config/quartz.ts _quartz/quartz.ts
           mkdir -p _quartz/quartz/components/custom
@@ -51,6 +51,7 @@ jobs:
           cp -r .quartz-config/styles/. _quartz/quartz/styles/
           if [ -d .quartz-config/static ]; then cp -r .quartz-config/static/. _quartz/quartz/static/; fi
           cp -r .quartz-config/quick-plot _quartz/quick-plot
+          cp -r .quartz-config/quick-schematic _quartz/quick-schematic
 
       - name: Copy content
         run: |

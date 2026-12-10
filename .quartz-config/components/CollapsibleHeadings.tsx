@@ -21,6 +21,16 @@ const script = `
   }
 
   document.addEventListener("click", (e) => {
+    // A list item's sublist is nested inside it, so CSS can hide it directly.
+    const listIndicator = e.target.closest?.(".list-collapse-indicator")
+    if (listIndicator) {
+      const item = listIndicator.closest("li")
+      if (!item) return
+      e.preventDefault()
+      item.classList.toggle("is-collapsed")
+      return
+    }
+
     const indicator = e.target.closest?.(".heading-collapse-indicator")
     if (!indicator) return
     const block = indicator.closest("[class*='el-h']")
@@ -35,6 +45,9 @@ const script = `
     const id = decodeURIComponent(location.hash.slice(1))
     const target = id && document.getElementById(id)
     if (!target) return
+    for (let item = target.parentElement?.closest("li.is-collapsed"); item; item = item.parentElement?.closest("li.is-collapsed")) {
+      item.classList.remove("is-collapsed")
+    }
     const block = target.closest(".heading-collapsed")
     if (!block) return
     let level = headingLevel(block) || 7
