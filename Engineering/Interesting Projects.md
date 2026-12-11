@@ -3,4 +3,4 @@ https://www.hackster.io/RoboticWorx/esp32-based-wireless-smartwatch-lidar-and-wi
 https://sonocotta.com/espragus-audio-brick/
 
 Infrastructure & Mesh Networks
-- [NY Mesh] (https://nyme.sh/)
+- [NY Mesh](https://nyme.sh/)

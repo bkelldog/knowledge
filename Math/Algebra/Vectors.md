@@ -1,4 +1,4 @@
-
+A vector is a representation of data or of a measured quantity in one conceptual object.
 # Vector Operations
 ## Magnitude of a Vector
 If we have some vector with $n$ elements,
