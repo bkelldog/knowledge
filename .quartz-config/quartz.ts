@@ -3,9 +3,8 @@
 // Adds the custom components in .quartz-config/components/ to every page
 // (a home link and the site title at the top of the left sidebar, and the
 // homepage-style footer, and the script that folds headings), forces the
-// titles of selected pages, and draws
-// ```plot blocks with Quick Plot (quick-plot/, copied from the Obsidian plugin)
-// and ```schematic blocks, KiCad schematics, with Quick Schematic (quick-schematic/).
+// titles of selected pages. Quick Plot (```plot blocks) and Quick Schematic
+// (```schematic blocks) are ordinary plugins in quartz.config.yaml.
 //
 // Quartz builds the page layout from quartz.config.yaml inside loadQuartzConfig()
 // and hands it to its page dispatcher; the `layout` export below is not read
@@ -17,8 +16,6 @@ import HomeLink from "./quartz/components/custom/HomeLink"
 import SiteFooter from "./quartz/components/custom/SiteFooter"
 import SiteTitle from "./quartz/components/custom/SiteTitle"
 import CollapsibleHeadings from "./quartz/components/custom/CollapsibleHeadings"
-import { remarkQuickPlot } from "./quick-plot/remark.ts"
-import { remarkQuickSchematic } from "./quick-schematic/remark.ts"
 
 const homeLink = HomeLink({ href: "https://willkelly.dev/", text: "Home", menuText: "willkelly.dev" })
 const siteTitle = SiteTitle()
@@ -62,18 +59,6 @@ config.plugins.transformers.push({
       if (title) file.data.frontmatter = { ...file.data.frontmatter, title }
     },
   ],
-})
-
-// Draws ```plot blocks as SVG. And does so first, so no other plugins see those blocks as code.
-config.plugins.transformers.unshift({
-  name: "QuickPlot",
-  markdownPlugins: () => [remarkQuickPlot],
-})
-
-// Draws ```schematic blocks as SVG.
-config.plugins.transformers.unshift({
-  name: "QuickSchematic",
-  markdownPlugins: () => [remarkQuickSchematic],
 })
 
 export const layout = await loadQuartzLayout()

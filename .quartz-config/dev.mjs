@@ -8,8 +8,6 @@
 // at http://localhost:8080. Edits to notes or to anything in .quartz-config/
 // trigger a rebuild and browser refresh.
 //
-// Set QUARTZ_DIR to put the Quartz checkout somewhere else.
-
 import { execSync, spawn } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
@@ -28,8 +26,6 @@ const OVERRIDES = [
   { from: "components", to: "quartz/components/custom" },
   { from: "styles", to: "quartz/styles" },
   { from: "static", to: "quartz/static" },
-  { from: "quick-plot", to: "quick-plot" },
-  { from: "quick-schematic", to: "quick-schematic" },
 ]
 
 const run = (cmd, cwd = QUARTZ_DIR) => execSync(cmd, { cwd, stdio: "inherit" })

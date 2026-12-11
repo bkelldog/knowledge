@@ -47,6 +47,22 @@ configuration:
 
 plugins:
   # Transformers
+  # Quick Plot, see https://github.com/bkelldog/obsidian-quick-plot
+  - source:
+      repo: github:bkelldog/obsidian-quick-plot
+      subdir: quartz
+      ref: "0.2.0"
+      name: quick-plot
+    enabled: true
+    options:
+      gradient: ink
+  # Quick Schematic, see https://github.com/bkelldog/obsidian-quick-schematic
+  - source:
+      repo: github:bkelldog/obsidian-quick-schematic
+      subdir: quartz
+      ref: "0.2.0"
+      name: quick-schematic
+    enabled: true
   - source: github:quartz-community/note-properties
     enabled: true
   - source: github:quartz-community/created-modified-date
