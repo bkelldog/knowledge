@@ -83,6 +83,62 @@ jobs:
         run: npx quartz build
         working-directory: _quartz
 
+      # TEMPORARY: find out why kicad-cli can't load schematics on the runner.
+      # Never fails the build. Remove once schematics draw on the site.
+      - name: Diagnose kicad-cli (temporary)
+        continue-on-error: true
+        working-directory: _quartz
+        run: |
+          set +e
+          sudo apt-get install -y -q strace > /dev/null
+          echo "::group::machine and versions"
+          grep -E '^(PRETTY_NAME|VERSION_ID)=' /etc/os-release; uname -r; nproc; free -m | head -2
+          kicad-cli version; dpkg -l | grep -i kicad
+          env | grep -E '^(HOME|USER|LANG|LC_|XDG_|KICAD|TMPDIR|TMP|TEMP)' | sort
+          echo "::endgroup::"
+          URL="https://pub-941a74c3249549cc9442c3bd04111bb1.r2.dev/science/physics/circuits/lc-tank.kicad_sch"
+          curl -sSfL -o /tmp/lc-tank.kicad_sch "$URL"; head -c 100 /tmp/lc-tank.kicad_sch; echo
+          # Expected: 16101 bytes, sha256 f98d368f3dea2ed008cfdc131f51dbc0cc139f370f5dc6eabaffaa56350b33a8
+          echo "downloaded: $(wc -c < /tmp/lc-tank.kicad_sch) bytes, sha256 $(sha256sum /tmp/lc-tank.kicad_sch | cut -d' ' -f1)"
+          CFG="$HOME/.cache/quick-schematic/kicad-config"
+          echo "::group::plugin's settings folder after the build"
+          ls -laR "$CFG" 2>&1 | head -40; ls -la "$HOME/.config/kicad" 2>&1 | head
+          echo "::endgroup::"
+          run() { label="$1"; shift; rm -rf /tmp/o && mkdir -p /tmp/o
+            "$@" kicad-cli sch export svg --exclude-drawing-sheet --no-background-color --pages 1 --output /tmp/o /tmp/lc-tank.kicad_sch > /tmp/log 2>&1
+            echo "[$label] exit $? -> $(ls /tmp/o) :: $(tr '\n' ' ' < /tmp/log)"; }
+          run "A plain" env
+          run "B plugin settings" env KICAD_CONFIG_HOME="$CFG"
+          V=$(ls "$CFG" | head -1)
+          printf '(design_block_lib_table\n  (version 7)\n)\n' > "$CFG/$V/design-block-lib-table"
+          run "C + design-block table" env KICAD_CONFIG_HOME="$CFG"
+          echo "::group::files kicad-cli failed to open (run B)"
+          rm -f "$CFG/$V/design-block-lib-table"; rm -rf /tmp/o && mkdir -p /tmp/o
+          KICAD_CONFIG_HOME="$CFG" strace -f -e trace=openat,stat,newfstatat,access -o /tmp/trace kicad-cli sch export svg --pages 1 --output /tmp/o /tmp/lc-tank.kicad_sch > /dev/null 2>&1
+          grep -E "ENOENT|EACCES" /tmp/trace | grep -viE "\.so|locale|gconv|/proc/|/sys/|fonts|icons|mime|x11|gtk|glib|dbus|python|\.mo\"" | sed -E 's/^[0-9]+ +//' | sort -u | head -80
+          echo "::endgroup::"
+          # The installed plugin's own code, run from the Quartz folder as the build
+          # runs it (Node fetch, scratch files, private settings, fresh cache), traced
+          # through to kicad-cli: what did KiCad see when the plugin called it?
+          echo "::group::installed plugin, run as the build runs it"
+          ls -la .quartz/plugins/quick-schematic .quartz/plugins/quick-schematic/dist
+          grep -c "KICAD_CONFIG_HOME" .quartz/plugins/quick-schematic/dist/index.js | sed 's/^/KICAD_CONFIG_HOME mentions in the installed plugin: /'
+          cat > /tmp/qs-run.mjs <<'EOF'
+          const m = await import(process.cwd() + "/.quartz/plugins/quick-schematic/dist/index.js")
+          const r = await m.schematicHtml(process.argv[2], "/tmp/qs-note.md", "/tmp", { cacheDir: "/tmp/qs-cache" })
+          console.log(r.errors.length ? "ERRORS: " + r.errors.join(" | ") : `OK: ${r.html.length} chars of HTML`)
+          EOF
+          rm -rf /tmp/qs-cache
+          strace -f -e trace=execve,openat,newfstatat,access -o /tmp/trace2 node /tmp/qs-run.mjs "$URL"
+          echo "--- kicad-cli as the plugin started it:"
+          grep -E 'execve\(.*kicad-cli' /tmp/trace2 | grep -v ENOENT | sed -E 's/^[0-9]+ +//' | head -5
+          echo "--- files the kicad-cli process failed to open:"
+          KPIDS=$(grep -E 'execve\(.*kicad-cli.*sch' /tmp/trace2 | grep -v ENOENT | awk '{print $1}' | sort -u | tr '\n' '|' | sed 's/|$//')
+          [ -n "$KPIDS" ] && grep -E "^($KPIDS) " /tmp/trace2 | grep -E "ENOENT|EACCES" | grep -viE "\.so|locale|gconv|/proc/|/sys/|fonts|icons|mime|x11|gtk|glib|dbus|python|\.mo\"" | sed -E 's/^[0-9]+ +//' | sort -u | head -80
+          echo "--- scratch files the plugin wrote for KiCad:"
+          grep -E 'openat\(.*quick-schematic-[^/]+/in/.*O_(WRONLY|CREAT)' /tmp/trace2 | sed -E 's/^[0-9]+ +//' | head -5
+          echo "::endgroup::"
+
       # Pages artifact is uploaded here, before it's deployed.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
