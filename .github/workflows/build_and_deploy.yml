@@ -61,6 +61,24 @@ jobs:
         run: npx quartz plugin install
         working-directory: _quartz
 
+      # Schematics given by URL (e.g. on the Cloudflare R2 bucket) are downloaded and
+      # exported to SVG using KiCad CLI at build time.
+      - name: Install KiCad (kicad-cli)
+        run: |
+          sudo add-apt-repository -y ppa:kicad/kicad-10.0-releases
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends kicad
+          kicad-cli version
+
+      # Keep the SVG exports between builds, so a schematic whose URL is briefly
+      # unreachable still shows its last export instead of an error.
+      - name: Restore schematic exports
+        uses: actions/cache@v4
+        with:
+          path: _quartz/.quartz-cache/quick-schematic
+          key: quick-schematic-${{ github.run_id }}
+          restore-keys: quick-schematic-
+
       - name: Build Quartz
         run: npx quartz build
         working-directory: _quartz
