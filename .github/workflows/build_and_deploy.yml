@@ -83,10 +83,10 @@ jobs:
         run: npx quartz build
         working-directory: _quartz
 
-      - name: Upload Quartz output
-        uses: actions/upload-artifact@v4
+      # Pages artifact is uploaded here, before it's deployed.
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: quartz-output
           path: _quartz/public/
 
   deploy:
@@ -96,18 +96,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download Quartz output
-        if: needs.build-quartz.result == 'success'
-        uses: actions/download-artifact@v4
-        with:
-          name: quartz-output
-          path: _site/
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site/
-
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
